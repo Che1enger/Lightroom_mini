@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { CHANNEL_COLORS, CHANNEL_LABELS, CurveEditor } from './components/CurveEditor.tsx';
+import { CurveEditor } from './components/CurveEditor.tsx';
 import { CropFrame } from './components/CropFrame.tsx';
 import { ExportSheet } from './components/ExportSheet.tsx';
 import { Histogram } from './components/Histogram.tsx';
@@ -15,6 +15,7 @@ import type { AdjustKey, Band, Channel, Crop, CurvePoint, Edit, Mix, Spot, SpotK
 import { apply, cropToRatio, outputSize, outputToSource, turnedSize } from './engine/frame.ts';
 import { LOOKS, makeLook } from './engine/looks.ts';
 import type { Look } from './engine/looks.ts';
+import { BAND_COLORS, CHANNEL_COLORS, CHANNEL_LABELS, CURVE_PRESETS, RAINBOW, iconOf } from './engine/presets.ts';
 import { PhotoRenderer, wholeFrame } from './engine/renderer.ts';
 import { useHistory } from './hooks/useHistory.ts';
 import { openPhoto, openSample } from './photo.ts';
@@ -26,22 +27,11 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
-const BAND_COLORS: Record<Band, string> = { red: '#f2493f', orange: '#f58a2c', yellow: '#f5cf2e', green: '#3fbf58', aqua: '#35c3c1', blue: '#3b82f0', purple: '#8d5cf0', magenta: '#e054b8' };
 const SPOT_TOOLS: [SpotKey, string, string][] = [
     ['brightness', 'Brightness', 'brightness'], ['contrast', 'Contrast', 'contrast'], ['saturation', 'Saturation', 'saturation'],
     ['warmth', 'Warmth', 'temperature'], ['size', 'Size', 'size'],
 ];
-const ICONS: Partial<Record<AdjustKey, string>> = { warmth: 'temperature' };
 const RATIOS: [string, number | null][] = [['Free', null], ['Original', 0], ['1:1', 1], ['4:5', 4 / 5], ['5:4', 5 / 4], ['2:3', 2 / 3], ['3:2', 3 / 2], ['9:16', 9 / 16], ['16:9', 16 / 9]];
-const CURVE_PRESETS: [string, CurvePoint[]][] = [
-    ['Soft contrast', [[0, 0], [0.25, 0.2], [0.75, 0.8], [1, 1]]],
-    ['Strong contrast', [[0, 0], [0.25, 0.13], [0.75, 0.87], [1, 1]]],
-    ['Lighter', [[0, 0], [0.5, 0.62], [1, 1]]],
-    ['Darker', [[0, 0], [0.5, 0.38], [1, 1]]],
-    ['Matte', [[0, 0.12], [0.3, 0.29], [1, 0.95]]],
-    ['Negative', [[0, 1], [1, 0]]],
-];
-const RAINBOW = `linear-gradient(90deg, ${Array.from({ length: 13 }, (_, i) => `oklch(0.74 0.15 ${i * 30})`).join(', ')})`;
 const LOOKS_KEY = 'photo-editor-looks';
 const UNTOUCHED = JSON.stringify(emptyEdit());
 
@@ -555,7 +545,7 @@ export function App() {
                             <ToolButton
                                 key={key}
                                 label={label}
-                                icon={ICONS[key] ?? key}
+                                icon={iconOf(key)}
                                 pressed={key === (tab === 'adjust' ? light : effect)}
                                 changed={edit.adjust[key] !== 0}
                                 onClick={() => (tab === 'adjust' ? setLight(key) : setEffect(key))}

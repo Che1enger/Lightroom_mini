@@ -2,9 +2,7 @@ import { useMemo, useRef } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { curveThrough } from '../engine/curves.ts';
 import type { Channel, CurvePoint } from '../engine/edit.ts';
-
-export const CHANNEL_COLORS: Record<Channel, string> = { rgb: '#f0f1eb', red: '#ff5a52', green: '#2fcf8a', blue: '#4aa8ff', luma: '#fcba00' };
-export const CHANNEL_LABELS: Record<Channel, string> = { rgb: 'RGB', red: 'Red', green: 'Green', blue: 'Blue', luma: 'Luma' };
+import { CHANNEL_COLORS, CHANNEL_LABELS, hills } from '../engine/presets.ts';
 
 const GAP = 0.02; // точки не слипаются
 const REACH = 24; // насколько мимо точки можно попасть, px
@@ -23,13 +21,6 @@ interface Props {
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
-function hills(bins: Float32Array, size: number) {
-    // Корень сглаживает пики: иначе один чёрный угол снимка прижал бы остальное ко дну.
-    const top = Math.max(...bins.subarray(1, 63), 1);
-    const steps = [...bins].map((count, i) => `L${((i + 0.5) / 64) * size},${size - Math.min(1, Math.sqrt(count / top)) * size * 0.55}`);
-    return `M0,${size}${steps.join('')}L${size},${size}Z`;
-}
 
 /** Кривая поверх снимка, как в Snapseed. Точка добавляется касанием и удаляется, если вытащить её за край. */
 export function CurveEditor({ size, channel, points, bins, chosen, onChoose, onChange, onSeal }: Props) {
